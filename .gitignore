@@ -1,0 +1,30 @@
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+*.secrets
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+credentials*.json
+secrets*.json
+
+# Arduino / ESP32 build artifacts
+.pio/
+build/
+*.bin
+*.elf
+*.map
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

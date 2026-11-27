@@ -1,0 +1,13 @@
+01_Arduino_Uno/Bike_Safety/ESP32_Bike_Safety_MPU6050_GPS_GSM_LCD_2026-10-13.ino	11590 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/Solar_IoT_2026-11-13_version1.txt	10214 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/Solar_IoT_2026-11-13_version2.txt	11061 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/Solar_IoT_2026-11-19_original.txt	13478 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/Solar_IoT_2026-11-20_061401_original.txt	13477 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/Solar_IoT_SRAM_optimized_2026-11-20_063710_latest_recovered.txt	15519 bytes
+01_Arduino_Uno/Solar_Monitoring/Original_Versions/solar_monitor_thingspeak_fixed_2026-11-19_saved_sketch.ino	17466 bytes
+02_ESP32/FireWatch_ESP32CAM/FireWatch_ESP32CAM.ino	23296 bytes
+02_ESP32/FireWatch_ESP32CAM/FireWatch_ESP32CAM_standalone_saved_copy.ino	23296 bytes
+02_ESP32/FireWatch_ESP32CAM/README.md	8162 bytes
+02_ESP32/FireWatch_ESP32CAM/model_data.h	421974 bytes
+03_Diagnostics/ESP01_AT_Diagnostic_RECONSTRUCTED.ino	458 bytes
+99_Recovery_Notes/RECOVERY_STATUS.md	2415 bytes
