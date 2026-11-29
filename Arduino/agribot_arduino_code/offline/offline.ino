@@ -1,0 +1,251 @@
+
+#include <Servo.h>
+#include <SoftwareSerial.h>
+#include <ctype.h>
+
+// =====================================
+// AGRI BOT - ARDUINO UNO R3
+// Control via HC-05 Bluetooth
+// =====================================
+
+SoftwareSerial SerialBT(A0, A1);
+
+Servo myservo;
+Servo myservo1;
+Servo myservo2;
+
+char bt;
+
+bool waterRelayState = false;
+
+// =====================================
+// L298N #1 - VEHICLE MOTOR DRIVER
+// =====================================
+
+const int MOTOR_1 = 2;
+const int MOTOR_2 = 3;
+const int MOTOR_3 = 4;
+const int MOTOR_4 = 5;
+
+// =====================================
+// L298N #2 - DRILL AND CUTTER
+// =====================================
+
+const int DRILL_1 = 6;
+const int DRILL_2 = 7;
+
+const int OUTPUT_G = 8;
+const int OUTPUT_H = 9;
+
+// =====================================
+// WATER RELAY - ACTIVE LOW
+// =====================================
+
+const int WATER_RELAY = 13;
+
+// =====================================
+// STOP VEHICLE MOTORS
+// =====================================
+
+void stopMotors()
+{
+  digitalWrite(MOTOR_1, LOW);
+  digitalWrite(MOTOR_2, LOW);
+  digitalWrite(MOTOR_3, LOW);
+  digitalWrite(MOTOR_4, LOW);
+}
+
+// =====================================
+// SETUP
+// =====================================
+
+void setup()
+{
+  Serial.begin(9600);
+  SerialBT.begin(9600);
+
+  pinMode(MOTOR_1, OUTPUT);
+  pinMode(MOTOR_2, OUTPUT);
+  pinMode(MOTOR_3, OUTPUT);
+  pinMode(MOTOR_4, OUTPUT);
+
+  stopMotors();
+
+  pinMode(OUTPUT_G, OUTPUT);
+  pinMode(OUTPUT_H, OUTPUT);
+
+  pinMode(DRILL_1, OUTPUT);
+  pinMode(DRILL_2, OUTPUT);
+
+  pinMode(WATER_RELAY, OUTPUT);
+  digitalWrite(WATER_RELAY, HIGH);
+
+  digitalWrite(OUTPUT_G, LOW);
+  digitalWrite(OUTPUT_H, LOW);
+  digitalWrite(DRILL_1, LOW);
+  digitalWrite(DRILL_2, LOW);
+
+  myservo.attach(10);
+  myservo1.attach(11);
+  myservo2.attach(12);
+
+  myservo.write(20);
+  delay(1000);
+
+  myservo1.write(0);
+  myservo2.write(90);
+
+  Serial.println("AgriBot Bluetooth ready");
+  Serial.println("Connect phone to HC-05");
+
+  SerialBT.println("AgriBot ready");
+  SerialBT.println("F=Forward B=Backward");
+  SerialBT.println("L=Left R=Right S=Stop");
+}
+
+// =====================================
+// MAIN LOOP
+// =====================================
+
+void loop()
+{
+  if (SerialBT.available() > 0)
+  {
+    bt = SerialBT.read();
+
+    if (bt == '\r' || bt == '\n' || bt == ' ')
+    {
+      return;
+    }
+
+    bt = toupper((unsigned char)bt);
+
+    Serial.print("Bluetooth command: ");
+    Serial.println(bt);
+
+    switch (bt)
+    {
+      case 'F':
+        SerialBT.println("Forward");
+
+        digitalWrite(MOTOR_1, HIGH);
+        digitalWrite(MOTOR_2, LOW);
+
+        digitalWrite(MOTOR_3, HIGH);
+        digitalWrite(MOTOR_4, LOW);
+        break;
+
+      case 'B':
+        SerialBT.println("Backward");
+
+        digitalWrite(MOTOR_1, LOW);
+        digitalWrite(MOTOR_2, HIGH);
+
+        digitalWrite(MOTOR_3, LOW);
+        digitalWrite(MOTOR_4, HIGH);
+        break;
+
+      case 'L':
+        SerialBT.println("Left");
+
+        digitalWrite(MOTOR_1, LOW);
+        digitalWrite(MOTOR_2, HIGH);
+
+        digitalWrite(MOTOR_3, HIGH);
+        digitalWrite(MOTOR_4, LOW);
+        break;
+
+      case 'R':
+        SerialBT.println("Right");
+
+        digitalWrite(MOTOR_1, HIGH);
+        digitalWrite(MOTOR_2, LOW);
+
+        digitalWrite(MOTOR_3, LOW);
+        digitalWrite(MOTOR_4, HIGH);
+        break;
+
+      case 'S':
+        SerialBT.println("Vehicle stop");
+        stopMotors();
+        break;
+
+      case 'D':
+        SerialBT.println("Drill motor ON");
+
+        digitalWrite(DRILL_1, LOW);
+        digitalWrite(DRILL_2, HIGH);
+
+        delay(8000);
+
+        digitalWrite(DRILL_1, LOW);
+        digitalWrite(DRILL_2, LOW);
+
+        SerialBT.println("Drill motor OFF");
+        break;
+
+      case 'E':
+        SerialBT.println("Seed mechanism");
+
+        myservo1.write(50);
+        delay(2000);
+
+        myservo1.write(0);
+        delay(1000);
+        break;
+
+      case 'P':
+        SerialBT.println("Plough down");
+        myservo2.write(140);
+        break;
+
+      case 'T':
+        SerialBT.println("Plough up");
+        myservo2.write(90);
+        break;
+
+      case 'X':
+        SerialBT.println("Drill down");
+        myservo.write(90);
+        break;
+
+      case 'Y':
+        SerialBT.println("Drill up");
+        myservo.write(20);
+        break;
+
+      case 'G':
+        SerialBT.println("Cutter motor ON");
+
+        digitalWrite(OUTPUT_G, HIGH);
+        digitalWrite(OUTPUT_H, LOW);
+        break;
+
+      case 'H':
+        SerialBT.println("Cutter motor OFF");
+
+        digitalWrite(OUTPUT_G, LOW);
+        digitalWrite(OUTPUT_H, LOW);
+        break;
+
+      case 'W':
+        waterRelayState = !waterRelayState;
+
+        if (waterRelayState)
+        {
+          digitalWrite(WATER_RELAY, LOW);
+          SerialBT.println("Water relay ON");
+        }
+        else
+        {
+          digitalWrite(WATER_RELAY, HIGH);
+          SerialBT.println("Water relay OFF");
+        }
+        break;
+
+      default:
+        SerialBT.println("Unknown command");
+        break;
+    }
+  }
+}
